@@ -41,7 +41,7 @@ def serialize_tag(tag):
 def index(request):
     most_popular_posts = (
         Post.objects.popular()
-        .prefetch_related('author')[:5]
+        .prefetch_related('author', 'tags')[:5]
         .fetch_with_comments_count()
     )
 
@@ -49,7 +49,8 @@ def index(request):
         Post.objects
         .annotate(comments_count=Count('comments'))
         .order_by('published_at')
-        .prefetch_related('author')
+        .prefetch_related('author', 'tags')
+
     )
     most_fresh_posts = list(fresh_posts)[-5:]
 
@@ -98,7 +99,7 @@ def post_detail(request, slug):
 
     most_popular_posts = (
         Post.objects.popular()
-        .prefetch_related('author')[:5]
+        .prefetch_related('author', 'tags')[:5]
         .fetch_with_comments_count()
     )
 
@@ -119,7 +120,7 @@ def tag_filter(request, tag_title):
 
     most_popular_posts = (
         Post.objects.popular()
-        .prefetch_related('author')[:5]
+        .prefetch_related('author', 'tags')[:5]
         .fetch_with_comments_count()
     )
 
