@@ -12,6 +12,35 @@ class PostQuerySet(models.QuerySet):
         )
         return posts_at_year
 
+    def popular(self):
+        popular_posts = (
+            self.annotate(likes_count=Count('likes'))
+            .order_by('-likes_count', '-published_at')
+        )
+        return popular_posts
+
+    def fetch_with_comments_count(self):
+        ''' Функция не смешивает лайки и комментарии в одном запросе,
+        поэтому подсчёт всегда точный.
+        Высокая скорость - запрос для уже отобранных постов.'''
+        posts = list(self)
+        posts_ids = [post.id for post in posts]
+
+        posts_with_comments = (
+            Post.objects
+            .filter(id__in=posts_ids)
+            .annotate(comments_count=Count('comments'))
+        )
+        ids_and_comments = (
+            posts_with_comments.values_list('id', 'comments_count')
+        )
+        count_for_id = dict(ids_and_comments)
+
+        for post in posts:
+            post.comments_count = count_for_id[post.id]
+
+        return posts
+
 
 class TagQuerySet(models.QuerySet):
     def popular(self):
