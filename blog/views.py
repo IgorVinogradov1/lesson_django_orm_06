@@ -26,12 +26,12 @@ def serialize_tag(tag):
 
 def index(request):
     most_popular_posts = (
-        Post.objects.popular()
+        Post.objects.popular()[:5]
+        .fetch_with_comments_count()
         .prefetch_related(
             'author',
             Prefetch('tags', queryset=Tag.objects.popular())
-        )[:5]
-        .fetch_with_comments_count()
+        )
     )
 
     fresh_posts = (
@@ -91,12 +91,12 @@ def post_detail(request, slug):
     most_popular_tags = Tag.objects.popular()[:5]
 
     most_popular_posts = (
-        Post.objects.popular()
+        Post.objects.popular()[:5]
+        .fetch_with_comments_count()
         .prefetch_related(
             'author',
             Prefetch('tags', queryset=Tag.objects.popular())
-        )[:5]
-        .fetch_with_comments_count()
+        )
     )
 
     context = {
@@ -115,20 +115,21 @@ def tag_filter(request, tag_title):
     most_popular_tags = Tag.objects.popular()[:5]
 
     most_popular_posts = (
-        Post.objects.popular()
+        Post.objects.popular()[:5]
+        .fetch_with_comments_count()
         .prefetch_related(
             'author',
             Prefetch('tags', queryset=Tag.objects.popular())
-        )[:5]
-        .fetch_with_comments_count()
+        )
     )
 
     related_posts = (
-        tag.posts.prefetch_related(
+        tag.posts.all()[:20]
+        .fetch_with_comments_count()
+        .prefetch_related(
             'author',
             Prefetch('tags', queryset=Tag.objects.popular())
-        )[:20]
-        .fetch_with_comments_count()
+        )
     )
 
     context = {
