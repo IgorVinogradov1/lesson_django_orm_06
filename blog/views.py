@@ -4,6 +4,7 @@ from blog.models import Post, Tag
 
 
 def serialize_post(post):
+    first_tag = post.tags.first()
     return {
         'title': post.title,
         'teaser_text': post.text[:200],
@@ -13,7 +14,7 @@ def serialize_post(post):
         'published_at': post.published_at,
         'slug': post.slug,
         'tags': [serialize_tag(tag) for tag in post.tags.all()],
-        'first_tag_title': post.tags.all()[0].title,
+        'first_tag_title': first_tag.title if first_tag else None,
     }
 
 
