@@ -1,7 +1,7 @@
 from django.db import models
 from django.urls import reverse
 from django.contrib.auth.models import User
-from django.db.models import Count
+from django.db.models import Count, Prefetch
 
 
 class PostQuerySet(models.QuerySet):
@@ -30,6 +30,12 @@ class PostQuerySet(models.QuerySet):
             .annotate(comments_count=Count('comments'))
         )
         return posts_with_comments
+
+    def with_tags_and_author(self):
+        return self.prefetch_related(
+            'author',
+            Prefetch('tags', queryset=Tag.objects.popular())
+        )
 
 
 class TagQuerySet(models.QuerySet):

@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from django.db.models import Count, Prefetch
+from django.db.models import Count
 from blog.models import Post, Tag
 
 
@@ -29,21 +29,16 @@ def index(request):
     most_popular_posts = (
         Post.objects.popular()[:5]
         .fetch_with_comments_count()
-        .prefetch_related(
-            'author',
-            Prefetch('tags', queryset=Tag.objects.popular())
-        )
+        .with_tags_and_author()
     )
 
     fresh_posts = (
         Post.objects
         .annotate(comments_count=Count('comments'))
         .order_by('published_at')
-        .prefetch_related(
-            'author',
-            Prefetch('tags', queryset=Tag.objects.popular())
-        )
+        .with_tags_and_author()
     )
+
     most_fresh_posts = list(fresh_posts)[-5:]
 
     most_popular_tags = Tag.objects.popular()[:5]
@@ -94,10 +89,7 @@ def post_detail(request, slug):
     most_popular_posts = (
         Post.objects.popular()[:5]
         .fetch_with_comments_count()
-        .prefetch_related(
-            'author',
-            Prefetch('tags', queryset=Tag.objects.popular())
-        )
+        .with_tags_and_author()
     )
 
     context = {
@@ -118,19 +110,13 @@ def tag_filter(request, tag_title):
     most_popular_posts = (
         Post.objects.popular()[:5]
         .fetch_with_comments_count()
-        .prefetch_related(
-            'author',
-            Prefetch('tags', queryset=Tag.objects.popular())
-        )
+        .with_tags_and_author()
     )
 
     related_posts = (
         tag.posts.all()[:20]
         .fetch_with_comments_count()
-        .prefetch_related(
-            'author',
-            Prefetch('tags', queryset=Tag.objects.popular())
-        )
+        .with_tags_and_author()
     )
 
     context = {
